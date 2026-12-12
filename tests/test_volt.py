@@ -39,6 +39,18 @@ class VoltLanguageTests(unittest.TestCase):
         with self.assertRaisesRegex(VoltError, "repeat needs a non-negative integer"):
             Interpreter().run("repeat -1\n    say \"no\"\nend")
 
+    def test_booleans_lists_and_else(self):
+        program = "let ready = true\nlet items = [1, 2, 3]\nif ready and 2 < 3\n    say items\nelse\n    say \"no\"\nend"
+        self.assertEqual(Interpreter().run(program), ["[1, 2, 3]"])
+
+    def test_functions_and_return(self):
+        program = "fn double(value)\n    return value * 2\nend\nsay double(6)"
+        self.assertEqual(Interpreter().run(program), ["12"])
+
+    def test_return_outside_function_is_rejected(self):
+        with self.assertRaisesRegex(VoltError, "return can only be used inside a function"):
+            Interpreter().run("return 1")
+
 
 if __name__ == "__main__":
     unittest.main()

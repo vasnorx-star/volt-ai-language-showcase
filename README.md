@@ -66,8 +66,13 @@ For the desktop note editor, run `python3 volt.py examples/editor.volt`.
 
 People can try VOLT without installing Python by opening
 [`docs/index.html`](docs/index.html) in a browser. It is a client-side
-playground with examples, output, and friendly errors. The `docs` folder is
-also ready to be enabled as a GitHub Pages site.
+playground with examples, output, and friendly errors. It currently covers the
+0.2 core while the Python interpreter contains the full 0.3 feature set. The
+`docs` folder is also ready to be enabled as a GitHub Pages site.
+
+The playground includes a visible security explanation. VOLT code stays in the
+browser, uses an allowlisted parser, and writes output as plain text. It does not
+provide file, cookie, account, or network access.
 
 Run the tests:
 
@@ -158,7 +163,30 @@ Run the new example with:
 python3 volt.py examples/control.volt
 ```
 
-## Roadmap to VOLT 0.3
+## VOLT 0.3 core update
+
+The core language now also supports booleans, lists, logical operators, `else`,
+functions, and return values:
+
+```volt
+fn double(value)
+    return value * 2
+end
+
+if true and 2 < 3
+    say double(6)
+else
+    say "Nope"
+end
+```
+
+Try the complete example with:
+
+```bash
+python3 volt.py examples/core.volt
+```
+
+## Roadmap to VOLT 0.4
 
 - Add `if` and `repeat` statements.
 - Add a tokenizer and parser so syntax errors become more precise.

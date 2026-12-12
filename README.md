@@ -186,6 +186,17 @@ Try the complete example with:
 python3 volt.py examples/core.volt
 ```
 
+More examples:
+
+```bash
+python3 volt.py examples/decisions.volt
+python3 volt.py examples/functions.volt
+python3 volt.py examples/lists_and_loops.volt
+```
+
+These examples are designed to be edited. Change the values, add a `say` line,
+or change a repeat count and run them again.
+
 ## Roadmap to VOLT 0.4
 
 - Add `if` and `repeat` statements.

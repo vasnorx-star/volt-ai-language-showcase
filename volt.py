@@ -238,7 +238,10 @@ def launch_editor(path: Path) -> None:
     except ImportError as error:
         raise VoltError("the desktop editor needs Python Tk support") from error
 
-    root = tk.Tk()
+    try:
+        root = tk.Tk()
+    except tk.TclError as error:
+        raise VoltError("the desktop editor needs a graphical desktop session") from error
     root.title(f"VOLT Editor — {path}")
     root.geometry("760x520")
     text = tk.Text(root, wrap="word", undo=True, font=("monospace", 12))

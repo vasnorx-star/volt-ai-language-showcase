@@ -62,6 +62,13 @@ end
 
 For the desktop note editor, run `python3 volt.py examples/editor.volt`.
 
+## Browser playground
+
+People can try VOLT without installing Python by opening
+[`docs/index.html`](docs/index.html) in a browser. It is a client-side
+playground with examples, output, and friendly errors. The `docs` folder is
+also ready to be enabled as a GitHub Pages site.
+
 Run the tests:
 
 ```bash

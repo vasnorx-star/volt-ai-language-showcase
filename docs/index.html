@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VOLT Playground</title>
+  <style>
+    :root { color-scheme: dark; --bg:#101820; --panel:#1d2c36; --gold:#f1c75b; --text:#edf5f6; --muted:#a9bbc0; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font:16px system-ui,sans-serif; }
+    main { max-width:1100px; margin:0 auto; padding:32px 18px 48px; }
+    h1 { color:var(--gold); margin-bottom:4px; }
+    p { color:var(--muted); }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+    .panel { background:var(--panel); border-radius:10px; padding:16px; }
+    textarea, pre { width:100%; min-height:330px; border:1px solid #49606a; border-radius:6px; background:#0b1217; color:#f4f7f7; padding:14px; font:15px ui-monospace,monospace; line-height:1.55; }
+    pre { white-space:pre-wrap; overflow:auto; }
+    button, select { border:0; border-radius:5px; padding:10px 14px; background:var(--gold); color:#172128; font-weight:700; cursor:pointer; }
+    select { margin-left:8px; }
+    .toolbar { display:flex; gap:8px; align-items:center; margin-top:10px; }
+    .error { color:#ff9e91; }
+    code { color:var(--gold); }
+    @media (max-width:720px) { .grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+<main>
+  <h1>VOLT Playground</h1>
+  <p>Write VOLT code, run it in your browser, and experiment safely. No account or installation is needed.</p>
+  <div class="grid">
+    <section class="panel">
+      <label for="source"><strong>VOLT code</strong></label>
+      <textarea id="source" spellcheck="false">let score = 8
+
+if score >= 5
+    say "Passed"
+end
+
+repeat 3
+    say "VOLT is growing"
+end</textarea>
+      <div class="toolbar">
+        <button id="run">Run code</button>
+        <button id="clear" type="button">Clear</button>
+        <select id="examples" aria-label="Load an example">
+          <option value="">Load example...</option>
+          <option value="hello">Hello</option>
+          <option value="math">Math</option>
+          <option value="control">Control flow</option>
+        </select>
+      </div>
+    </section>
+    <section class="panel">
+      <strong>Output</strong>
+      <pre id="output" aria-live="polite">Press “Run code” to see output.</pre>
+    </section>
+  </div>
+  <p><strong>Supported:</strong> <code>let</code>, <code>say</code>, arithmetic, comparisons, <code>if ... end</code>, and <code>repeat ... end</code>.</p>
+</main>
+<script>
+const source = document.querySelector('#source');
+const output = document.querySelector('#output');
+const examples = {
+  hello: 'let name = "VOLT"\nsay "Hello from " + name',
+  math: 'let width = 6\nlet height = 7\nsay width * height',
+  control: 'let score = 8\n\nif score >= 5\n    say "Passed"\nend\n\nrepeat 3\n    say "VOLT is growing"\nend'
+};
+
+function tokenize(text) {
+  const tokens = []; let i = 0;
+  while (i < text.length) {
+    if (/\s/.test(text[i])) { i++; continue; }
+    if (text[i] === '"') {
+      let j = i + 1, value = '';
+      while (j < text.length && text[j] !== '"') {
+        if (text[j] === '\\' && j + 1 < text.length) { value += text[j + 1]; j += 2; }
+        else { value += text[j++]; }
+      }
+      if (text[j] !== '"') throw Error('unterminated string');
+      tokens.push({type:'value', value}); i = j + 1; continue;
+    }
+    const number = text.slice(i).match(/^\d+(?:\.\d+)?/);
+    if (number) { tokens.push({type:'value', value:Number(number[0])}); i += number[0].length; continue; }
+    const name = text.slice(i).match(/^[A-Za-z_][A-Za-z0-9_]*/);
+    if (name) { tokens.push({type:'name', value:name[0]}); i += name[0].length; continue; }
+    const op = text.slice(i).match(/^(==|!=|<=|>=|[+\-*/<>()])/);
+    if (op) { tokens.push({type:'op', value:op[0]}); i += op[0].length; continue; }
+    throw Error(`unexpected character '${text[i]}'`);
+  }
+  return tokens;
+}
+
+function expression(text, variables) {
+  const tokens = tokenize(text); let position = 0;
+  const peek = () => tokens[position];
+  const take = value => { if (!peek() || (value && peek().value !== value)) throw Error(`expected '${value || 'expression'}'`); return tokens[position++]; };
+  function primary() {
+    if (peek()?.value === '(') { take('('); const v = compare(); take(')'); return v; }
+    const token = take();
+    if (token.type === 'value') return token.value;
+    if (token.type === 'name' && token.value in variables) return variables[token.value];
+    if (token.type === 'name') throw Error(`unknown variable: ${token.value}`);
+    throw Error('expected a value');
+  }
+  function unary() { if (peek()?.value === '-') { take('-'); return -unary(); } return primary(); }
+  function product() { let value = unary(); while (peek() && ['*','/'].includes(peek().value)) { const op=take().value, right=unary(); value=op==='*'?value*right:value/right; } return value; }
+  function sum() { let value = product(); while (peek() && ['+','-'].includes(peek().value)) { const op=take().value, right=product(); value=op==='+'?value+right:value-right; } return value; }
+  function compare() { let value=sum(); if (peek() && ['==','!=','<','<=','>','>='].includes(peek().value)) { const op=take().value, right=sum(); value=op==='=='?value===right:op==='!='?value!==right:op==='<'?value<right:op==='<='?value<=right:op==='>'?value>right:value>=right; } return value; }
+  const value = compare(); if (position !== tokens.length) throw Error('unexpected text in expression'); return value;
+}
+
+function parse(lines, index=0, nested=false) {
+  const statements=[];
+  while (index < lines.length) {
+    const line=lines[index].trim();
+    if (!line || line.startsWith('#')) { index++; continue; }
+    if (line === 'end') { if (!nested) throw Error(`line ${index+1}: unexpected end`); return [statements,index+1]; }
+    if (line.startsWith('if ')) { const result=parse(lines,index+1,true); statements.push({kind:'if',expr:line.slice(3),body:result[0]}); index=result[1]; continue; }
+    if (line.startsWith('repeat ')) { const result=parse(lines,index+1,true); statements.push({kind:'repeat',expr:line.slice(7),body:result[0]}); index=result[1]; continue; }
+    statements.push({kind:'simple',line,lineNumber:index+1}); index++;
+  }
+  if (nested) throw Error(`line ${lines.length}: block needs end`);
+  return [statements,index];
+}
+
+function runStatements(statements, variables, result) {
+  for (const statement of statements) {
+    if (statement.kind === 'if') { if (expression(statement.expr, variables)) runStatements(statement.body, variables, result); continue; }
+    if (statement.kind === 'repeat') {
+      const count=expression(statement.expr, variables);
+      if (!Number.isInteger(count) || count < 0) throw Error(`line ${statement.body[0]?.lineNumber || '?'}: repeat needs a non-negative integer`);
+      for (let i=0;i<count;i++) runStatements(statement.body, variables, result);
+      continue;
+    }
+    try {
+      if (statement.line.startsWith('let ')) { const equal=statement.line.indexOf('='); if (equal<0) throw Error('assignment needs ='); const name=statement.line.slice(4,equal).trim(); variables[name]=expression(statement.line.slice(equal+1),variables); }
+      else if (statement.line.startsWith('say ')) result.push(String(expression(statement.line.slice(4),variables)));
+      else throw Error("expected 'let', 'say', 'if', 'repeat', or 'end'");
+    } catch (error) { throw Error(`line ${statement.lineNumber}: ${error.message}`); }
+  }
+}
+
+function run() {
+  try { const parsed=parse(source.value.split('\n')); const result=[]; runStatements(parsed[0],{},result); output.className=''; output.textContent=result.join('\n') || '(no output)'; }
+  catch (error) { output.className='error'; output.textContent='VOLT error: ' + error.message; }
+}
+document.querySelector('#run').onclick=run;
+document.querySelector('#clear').onclick=()=>{source.value=''; output.textContent='';};
+document.querySelector('#examples').onchange=e=>{if(e.target.value){source.value=examples[e.target.value]; e.target.value=''; run();}};
+</script>
+</body>
+</html>

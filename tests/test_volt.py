@@ -23,6 +23,22 @@ class VoltLanguageTests(unittest.TestCase):
         with self.assertRaisesRegex(VoltError, "edit needs a filename string"):
             Interpreter().run("edit 123")
 
+    def test_conditionals_and_comparisons(self):
+        program = "let score = 8\nif score >= 5\n    say \"pass\"\nend"
+        self.assertEqual(Interpreter().run(program), ["pass"])
+
+    def test_repeat(self):
+        program = "repeat 3\n    say \"volt\"\nend"
+        self.assertEqual(Interpreter().run(program), ["volt", "volt", "volt"])
+
+    def test_nested_blocks(self):
+        program = "repeat 2\n    if 1 == 1\n        say \"ok\"\n    end\nend"
+        self.assertEqual(Interpreter().run(program), ["ok", "ok"])
+
+    def test_repeat_requires_non_negative_integer(self):
+        with self.assertRaisesRegex(VoltError, "repeat needs a non-negative integer"):
+            Interpreter().run("repeat -1\n    say \"no\"\nend")
+
 
 if __name__ == "__main__":
     unittest.main()

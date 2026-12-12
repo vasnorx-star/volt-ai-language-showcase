@@ -85,7 +85,29 @@ The human decides the purpose, scope, and acceptance criteria. AI helps draft,
 explain, test, and iterate on the implementation. Every file is intentionally
 short and reviewable.
 
-## Roadmap to VOLT 0.2
+## VOLT 0.2 update
+
+VOLT now supports conditions and repetition:
+
+```volt
+let score = 8
+
+if score >= 5
+    say "Passed"
+end
+
+repeat 3
+    say "VOLT is growing"
+end
+```
+
+Run the new example with:
+
+```bash
+python3 volt.py examples/control.volt
+```
+
+## Roadmap to VOLT 0.3
 
 - Add `if` and `repeat` statements.
 - Add a tokenizer and parser so syntax errors become more precise.

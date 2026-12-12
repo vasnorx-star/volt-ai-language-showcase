@@ -49,6 +49,28 @@ That opens a small editor for `my-first-volt-note.txt`. Write a note, press
 **Save**, and close the window. The `edit` command is intentionally explicit:
 ordinary VOLT expressions do not read or write files.
 
+## How VOLT stays secure
+
+The interpreter uses a small allowlist instead of executing VOLT text as Python:
+
+- Expressions are parsed into an abstract syntax tree and only approved literal,
+  variable, arithmetic, and unary nodes are evaluated.
+- Python `eval`, `exec`, imports, function calls, and attribute access are not
+  available to VOLT programs.
+- File access happens only through the explicit `edit` statement.
+- Invalid syntax and unknown variables produce controlled errors with line
+  numbers.
+- Tests verify that an attempted import expression is rejected.
+
+These protections make the demo safer to inspect, but they do not make VOLT a
+security sandbox. The current `edit` command can read or write any path that the
+current operating-system user can access. Only run trusted `.volt` files.
+
+Before calling this a production 1.0 runtime, add operating-system sandboxing,
+workspace path restrictions, resource limits, dependency scanning, and a formal
+security review. See [SECURITY.md](SECURITY.md) for the threat model and release
+checklist.
+
 ## Why this demonstrates AI-assisted building
 
 This repository shows a complete loop rather than a single generated snippet:

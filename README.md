@@ -18,6 +18,50 @@ AI + human direction
 42
 ```
 
+## How to use VOLT
+
+1. Open a terminal and enter the project folder.
+
+   ```bash
+   cd VOLT_Language_Showcase
+   ```
+
+2. Create a file ending in `.volt`, such as `hello.volt`.
+
+3. Add VOLT instructions:
+
+   ```volt
+   let name = "VOLT"
+   let answer = 6 * 7
+   say name
+   say answer
+   ```
+
+4. Run the file:
+
+   ```bash
+   python3 volt.py hello.volt
+   ```
+
+5. Use `let` to save a value, `say` to print it, `if ... end` for a decision,
+   and `repeat ... end` to repeat instructions.
+
+Example:
+
+```volt
+let score = 8
+
+if score >= 5
+    say "Passed"
+end
+
+repeat 2
+    say "Learning VOLT"
+end
+```
+
+For the desktop note editor, run `python3 volt.py examples/editor.volt`.
+
 Run the tests:
 
 ```bash
